@@ -79,6 +79,11 @@ input:disabled{opacity:.5}
 .acts[hidden]{display:none}
 .sv{height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--card);font:700 17px 'Gowun Batang',serif;cursor:pointer}
 .acts .cp{height:48px}
+.sh{height:52px;padding:0 24px;border-radius:12px;border:2px solid var(--ink);background:#ffc61a;color:#3a2a24;font:700 18px 'Gowun Batang',serif;cursor:pointer}
+.acts .sh{flex:1 0 100%}
+.shb{margin-top:28px;text-align:center}
+.shb p{margin:0 0 12px}
+.shb .sh{width:min(100%,360px)}
 #ov{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px;z-index:9}
 #ov[hidden]{display:none}
 #ov>div{background:var(--card);border-radius:18px;padding:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;text-align:center;display:grid;gap:10px}
@@ -124,7 +129,7 @@ em.pc{font-style:normal;color:var(--acc)}
 <h2 id="itl">나의 민화를 기다리고 있어요</h2>
 <p id="ids">생년월일과 태어난 시각, 성별을 넣으면 50가지 민화 가운데 가장 강한 운에 어울리는 한 폭이 이 자리에 펼쳐져요.</p>
 <p class="note" id="cv" style="margin-top:8px"></p>
-<div class="acts" id="acts" hidden><button class="sv" id="sv" type="button">결과 이미지 저장</button><button class="cp" id="cp" type="button">결과 글 복사</button></div>
+<div class="acts" id="acts" hidden><button class="sh" id="sh1" type="button">친구에게 공유하기</button><button class="sv" id="sv" type="button">결과 이미지 저장</button><button class="cp" id="cp" type="button">결과 글 복사</button></div>
 <p class="note" id="svm" aria-live="polite" aria-atomic="true" style="margin-top:8px"></p>
 </figcaption>
 </figure>
@@ -197,6 +202,7 @@ footer p{margin:0;max-width:60em}
 <section id="luck" class="band" hidden><div class="wrap">
 <h2 class="t" id="lt">운세 풀이</h2>
 <div class="fgrid" id="fcs"></div>
+<div class="shb"><p>친구의 새해 운세도 궁금하다면?</p><button class="sh" id="sh2" type="button">친구에게 공유하기</button><p class="note" id="shm2" aria-live="polite" aria-atomic="true" style="margin-top:8px"></p></div>
 </div></section>
 <footer class="band"><div class="wrap"><p>사주 풀이는 전통 명리 이론을 바탕으로 한 재미용 해석입니다. 건강 이상은 의료진과, 돈과 계약에 관한 결정은 전문가와 상의하세요. 참여 인원 집계에는 점수와 본 시각, 운세 연도만 익명으로 저장하며, 생년월일·태어난 시각·성별은 보내지 않아요.</p></div></footer>
 <script src="config.js"></script>
@@ -527,6 +533,17 @@ const sync=()=>{$('bt').disabled=$('nt').checked;$('lpw').hidden=!$('cl').checke
 ['nt','cs','cl'].forEach(i=>$(i).addEventListener('change',sync));sync();
 $('fm').addEventListener('submit',e=>{e.preventDefault();if(run()&&innerWidth<860)$('hero').querySelector('figure').scrollIntoView({behavior:'smooth'})});
 $('ty').addEventListener('change',()=>{if(last)run()});
+// 공유: 점수와 그림 이름만 담고 생년월일은 넣지 않음
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
+const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+async function share(m){
+if(!last)return;
+const url=location.origin+location.pathname,text=`나의 ${last.ty}년 신년 사주는 「${IMG(last.img)[0]}」! 가장 강한 운은 ${CAT[last.best]} ${last.S[last.best]}점이에요. 너도 한번 해 봐!`;
+m.textContent='';
+if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'재미로 보는 신년 사주',text,url});return}catch(e){if(e&&e.name=='AbortError')return}}
+m.textContent=await copyText(text+'\n'+url)?'문구와 링크를 복사했어요. 친구와의 대화창에 붙여 넣어 주세요.':'복사가 막혀 있어요. 이 주소를 보내 주세요: '+url}
+$('sh1').addEventListener('click',()=>share($('svm')));
+$('sh2').addEventListener('click',()=>share($('shm2')));
 $('cp').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(allText(last));$('svm').textContent='결과 글을 복사했어요.'}catch(e){$('svm').textContent='이 화면에서는 복사가 막혀 있어요.'}});
 $('sv').addEventListener('click',async()=>{
 if(!last)return;const m=$('svm');m.textContent='이미지를 만드는 중이에요…';

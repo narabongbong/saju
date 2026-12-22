@@ -75,20 +75,11 @@ input:disabled{opacity:.5}
 .badge[hidden]{display:none}
 .cnt b{font:700 21px 'Gowun Batang',serif;color:var(--acc)}
 .pill{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:3px 14px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.acts[hidden]{display:none}
 .sv{height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--card);font:700 17px 'Gowun Batang',serif;cursor:pointer}
-.acts .cp{height:48px}
-.sh{height:52px;padding:0 24px;border-radius:12px;border:2px solid var(--ink);background:#ffc61a;color:#3a2a24;font:700 18px 'Gowun Batang',serif;cursor:pointer}
-.acts .sh{flex:1 0 100%}
-.shb{margin-top:28px;text-align:center}
-.shb p{margin:0 0 12px}
-.shb .sh{width:min(100%,360px)}
-#ov{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:20px;z-index:9}
-#ov[hidden]{display:none}
-#ov>div{background:var(--card);border-radius:18px;padding:16px;max-width:520px;width:100%;max-height:90vh;overflow:auto;text-align:center;display:grid;gap:10px}
-#ov img{width:100%;border-radius:10px}
-em.pc{font-style:normal;color:var(--acc)}
+.shb{margin:32px auto 0;max-width:420px;display:grid;gap:12px;text-align:center}
+.shb button{width:100%;height:54px;font:700 18px 'Gowun Batang',serif}
+.sh{border-radius:12px;border:2px solid var(--ink);background:#ffc61a;color:#3a2a24;cursor:pointer}
+.shb .note{min-height:1.7em}
 </style>
 <section id="hero" class="band"><div class="wrap hgrid">
 <div>
@@ -129,8 +120,6 @@ em.pc{font-style:normal;color:var(--acc)}
 <h2 id="itl">나의 민화를 기다리고 있어요</h2>
 <p id="ids">생년월일과 태어난 시각, 성별을 넣으면 50가지 민화 가운데 가장 강한 운에 어울리는 한 폭이 이 자리에 펼쳐져요.</p>
 <p class="note" id="cv" style="margin-top:8px"></p>
-<div class="acts" id="acts" hidden><button class="sh" id="sh1" type="button">친구에게 공유하기</button><button class="sv" id="sv" type="button">결과 이미지 저장</button><button class="cp" id="cp" type="button">결과 글 복사</button></div>
-<p class="note" id="svm" aria-live="polite" aria-atomic="true" style="margin-top:8px"></p>
 </figcaption>
 </figure>
 </div></section>
@@ -202,7 +191,7 @@ footer p{margin:0;max-width:60em}
 <section id="luck" class="band" hidden><div class="wrap">
 <h2 class="t" id="lt">운세 풀이</h2>
 <div class="fgrid" id="fcs"></div>
-<div class="shb"><p>친구의 새해 운세도 궁금하다면?</p><button class="sh" id="sh2" type="button">친구에게 공유하기</button><p class="note" id="shm2" aria-live="polite" aria-atomic="true" style="margin-top:8px"></p></div>
+<div class="shb"><button class="sv" id="sv" type="button">결과 저장하기</button><button class="sh" id="sh1" type="button">친구에게 결과 공유하기</button><button class="cp" id="sh2" type="button">민화사주 앱 공유하기</button><p class="note" id="svm" aria-live="polite" aria-atomic="true"></p></div>
 </div></section>
 <footer class="band"><div class="wrap"><p>사주 풀이는 전통 명리 이론을 바탕으로 한 재미용 해석입니다. 건강 이상은 의료진과, 돈과 계약에 관한 결정은 전문가와 상의하세요. 참여 인원 집계에는 점수와 본 시각, 운세 연도만 익명으로 저장하며, 생년월일·태어난 시각·성별은 보내지 않아요.</p></div></footer>
 <script src="config.js"></script>
@@ -419,7 +408,7 @@ $('art').innerHTML=art(R.img);
 $('ibg').hidden=false;
 $('itl').textContent=im[0];$('ids').textContent=yw(R,im[1]);
 $('cv').textContent=R.I.cvt;
-$('acts').hidden=false;$('chart').hidden=false;$('luck').hidden=false;
+$('svm').textContent='';$('chart').hidden=false;$('luck').hidden=false;
 $('pils').innerHTML=R.P.map(p=>{
 if(p.s==null)return `<div class="pil"><span class="pk">${p.k}</span><span class="tg">—</span><div class="ch" style="background:var(--line);color:var(--sub)"><span class="h">?</span><small>시간 모름</small></div><div class="ch" style="background:var(--line);color:var(--sub)"><span class="h">?</span><small>—</small></div><span class="tg">—</span></div>`;
 const mine=p.k=='일주',st=mine?'나(일간)':tg(R.dS,p.s).n,bt=tg(R.dS,HID[p.b][0]).n,se=SE[p.s],be=SE[HID[p.b][0]];
@@ -497,7 +486,7 @@ return true;
 
 function allText(R){const T=txt(R);return `[재미로 보는 신년 사주] ${R.I.cvt}\n사주: 년 ${ST[R.P[3].s]}${BR[R.P[3].b]} · 월 ${ST[R.P[2].s]}${BR[R.P[2].b]} · 일 ${ST[R.P[1].s]}${BR[R.P[1].b]} · 시 ${R.P[0].s==null?'모름':ST[R.P[0].s]+BR[R.P[0].b]}\n그림: ${IMG(R.img)[0]}\n\n■ 총평\n${summary(R).map(p=>yw(R,strip(p))).join('\n')}\n\n`+T.map((ps,i)=>`■ ${CAT[i]} ${R.S[i]}점\n${ps.map(strip).join(' ')}`).join('\n\n')}
 const loadImg=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}))});
-async function png(R){
+async function png(R,friend){
 try{await document.fonts.ready}catch(e){}
 const img=await loadImg(art(R.img)),rk=ranks(),T=txt(R);
 const W=1080,P=72,IW=W-2*P,cv=document.createElement('canvas'),x=cv.getContext('2d');
@@ -507,7 +496,7 @@ const wrap=(t,f,w)=>{x.font=f;const out=[];let line='';for(const wd of t.split('
 const it=[];
 const txtI=(t,f,s,c,gap=10,lh=1.55,w=IW,ox=0)=>{const L=wrap(t,f,w);it.push({h:L.length*s*lh+gap,d:y=>{x.font=f;x.fillStyle=c;L.forEach((l,i)=>x.fillText(l,P+ox,y+i*s*lh))}})};
 txtI('재미로 보는 신년 사주',FB(60),60,INKC,8,1.2);
-txtI(`${yName(R)} · ${R.I.cvt}`,FD(28),28,SUB,28);
+txtI(friend?`${R.ty}년 ${yName(R)} 운세`:`${yName(R)} · ${R.I.cvt}`,FD(28),28,SUB,28);
 it.push({h:IW+30,d:y=>{x.fillStyle=CARD;x.fillRect(P,y,IW,IW);if(img)x.drawImage(img,P,y,IW,IW)}});
 txtI(IMG(R.img)[0],FB(46),46,INKC,6,1.3);
 txtI(yw(R,IMG(R.img)[1]),FD(28),28,INKC,26);
@@ -517,7 +506,8 @@ it.push({h:20,d:()=>{}});
 txtI('총평',FB(40),40,INKC,4,1.4);
 summary(R).forEach(p=>txtI(yw(R,strip(p)),FD(27),27,INKC,12));
 T.forEach((ps,i)=>{it.push({h:16,d:()=>{}});txtI(`${CAT[i]} ${R.S[i]}점${rk?' · '+rk[i]:''}`,FB(38),38,i==R.best?ACC:INKC,4,1.4);ps.forEach(p=>txtI(strip(p),FD(27),27,INKC,10))});
-txtI('사주 풀이는 전통 명리 이론을 바탕으로 한 재미용 해석입니다.',FD(22),22,SUB,0);
+txtI('사주 풀이는 전통 명리 이론을 바탕으로 한 재미용 해석입니다.',FD(22),22,SUB,14);
+txtI('나도 해 보기  '+APP.replace(/^https?:\/\//,'').replace(/\/$/,''),FB(30),30,ACC,0);
 const H=P+it.reduce((a,b)=>a+b.h,0)+P;
 cv.width=W;cv.height=Math.ceil(H);
 x.fillStyle=BG;x.fillRect(0,0,W,cv.height);x.strokeStyle=INKC;x.lineWidth=6;x.strokeRect(24,24,W-48,cv.height-48);
@@ -536,23 +526,31 @@ $('ty').addEventListener('change',()=>{if(last)run()});
 // 공유: 점수와 그림 이름만 담고 생년월일은 넣지 않음
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
 const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.append(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
-async function share(m){
-if(!last)return;
-const url=location.origin+location.pathname,text=`나의 ${last.ty}년 신년 사주는 「${IMG(last.img)[0]}」! 가장 강한 운은 ${CAT[last.best]} ${last.S[last.best]}점이에요. 너도 한번 해 봐!`;
-m.textContent='';
-if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'재미로 보는 신년 사주',text,url});return}catch(e){if(e&&e.name=='AbortError')return}}
-m.textContent=await copyText(text+'\n'+url)?'문구와 링크를 복사했어요. 친구와의 대화창에 붙여 넣어 주세요.':'복사가 막혀 있어요. 이 주소를 보내 주세요: '+url}
-$('sh1').addEventListener('click',()=>share($('svm')));
-$('sh2').addEventListener('click',()=>share($('shm2')));
-$('cp').addEventListener('click',async()=>{if(!last)return;try{await navigator.clipboard.writeText(allText(last));$('svm').textContent='결과 글을 복사했어요.'}catch(e){$('svm').textContent='이 화면에서는 복사가 막혀 있어요.'}});
+const APP=location.origin+location.pathname,touch=()=>navigator.share&&matchMedia('(pointer:coarse)').matches;
+// 결과 공유용 이미지는 미리 만들어 둠(누르자마자 공유 창이 떠야 하므로). 생년월일은 뺌
+let card=null;
+const cardKey=()=>last?JSON.stringify([last.key,last.ty,ranks()]):'';
+function prep(){if(!last)return null;const k=cardKey();if(!card||card.k!=k){const c=card={k,b:null,p:null};c.p=png(last,true).then(b=>c.b=b,()=>null)}return card}
+const canFile=f=>{try{return !!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){return false}};
+function shareText(R){const rk=ranks();return `나의 ${R.ty}년 신년 사주는 「${IMG(R.img)[0]}」!\n`+R.S.map((v,i)=>`${i==R.best?'★ ':''}${CAT[i]} ${v}점${rk?` (${rk[i]})`:''}`).join('\n')+'\n너도 한번 해 봐!'}
+async function send(d,copy){const m=$('svm');m.textContent='';
+if(touch()){try{await navigator.share(d);return}catch(e){if(e&&e.name=='AbortError')return;if(e&&e.name=='NotAllowedError'&&d.files){m.textContent='공유 준비가 됐어요. 버튼을 한 번 더 눌러 주세요.';return}}}
+m.textContent=await copyText(copy)?'문구와 링크를 복사했어요. 친구와의 대화창에 붙여 넣어 주세요.':'복사가 막혀 있어요. 이 주소를 보내 주세요: '+APP}
+$('sh1').addEventListener('click',async()=>{if(!last)return;const t=shareText(last)+'\n'+APP;
+if(touch()){const c=prep();if(!c.b){$('svm').textContent='공유할 이미지를 준비하는 중이에요…';await c.p}
+const f=c.b&&new File([c.b],'saju_result.png',{type:'image/png'});if(f&&canFile(f))return send({files:[f],text:t},t)}
+return send({title:'재미로 보는 신년 사주',text:t},t)});
+$('sh2').addEventListener('click',()=>{const t='재미로 보는 신년 사주! 생년월일시만 넣으면 새해 운세와 나에게 어울리는 민화 한 폭이 나와요.';send({title:'재미로 보는 신년 사주',text:t,url:APP},t+'\n'+APP)});
+if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&touch())prep()},{rootMargin:'300px'});io.observe($('sh1'))}
 $('sv').addEventListener('click',async()=>{
-if(!last)return;const m=$('svm');m.textContent='이미지를 만드는 중이에요…';
-let blob=null;try{blob=await png(last)}catch(e){blob=null}
-if(!blob){m.textContent='이미지를 만들지 못했어요. 다시 눌러 주세요.';return}
+if(!last)return;const m=$('svm'),R=last;m.textContent='결과를 저장하는 중이에요…';
+const copied=await copyText(allText(R)),more=copied?' 결과 글도 복사해 두었어요.':'';
+let blob=null;try{blob=await png(R)}catch(e){blob=null}
+if(!blob){m.textContent='이미지를 만들지 못했어요.'+(copied?' 결과 글은 복사해 두었어요.':' 다시 눌러 주세요.');return}
 const KA=/KAKAOTALK/i.test(navigator.userAgent),inapp=KA||/NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
-if(!inapp){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='신년사주_결과.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='결과 이미지를 내려받았어요. 다운로드 폴더를 확인해 주세요.';return}
+if(!inapp){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='신년사주_결과.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='결과 이미지를 내려받았어요.'+more;return}
 $('ovi').src=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(blob)});
-$('ovx').hidden=!KA;$('ov').hidden=false;m.textContent='';$('ovc').focus()});
+$('ovx').hidden=!KA;$('ov').hidden=false;m.textContent=more.trim();$('ovc').focus()});
 $('ovx').addEventListener('click',()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)});
 $('ovc').addEventListener('click',()=>{$('ov').hidden=true});
 $('ov').addEventListener('click',e=>{if(e.target.id=='ov')$('ov').hidden=true});
